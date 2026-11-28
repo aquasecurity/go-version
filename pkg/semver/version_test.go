@@ -88,3 +88,43 @@ func TestVersion_Compare(t *testing.T) {
 		})
 	}
 }
+
+func TestVersion_PreReleaseXIdentifier(t *testing.T) {
+	tests := []struct {
+		version      string
+		want         string
+		isPreRelease bool
+	}{
+		{"0.1.0-x.1", "0.1.0-x.1", true},
+		{"1.0.0-x.7.z.92", "1.0.0-x.7.z.92", true},
+		{"1.0.0-X.7.z.92", "1.0.0-X.7.z.92", true},
+	}
+	for _, tt := range tests {
+		t.Run(tt.version, func(t *testing.T) {
+			v, err := semver.Parse(tt.version)
+			require.NoError(t, err)
+
+			assert.Equal(t, tt.want, v.String())
+			assert.Equal(t, tt.isPreRelease, v.IsPreRelease())
+		})
+	}
+}
+
+func TestVersion_XIdentifierIsNotAWildcard(t *testing.T) {
+	pre, err := semver.Parse("0.1.0-x.1")
+	require.NoError(t, err)
+	rel, err := semver.Parse("0.1.0")
+	require.NoError(t, err)
+
+	assert.Equal(t, -1, pre.Compare(rel))
+	assert.Equal(t, 1, rel.Compare(pre))
+
+	ge, err := semver.NewConstraints(">=0.1.0")
+	require.NoError(t, err)
+	assert.False(t, ge.Check(pre))
+	assert.True(t, ge.Check(rel))
+
+	lt, err := semver.NewConstraints("<0.1.0", semver.WithPreRelease(true))
+	require.NoError(t, err)
+	assert.True(t, lt.Check(pre))
+}

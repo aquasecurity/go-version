@@ -392,3 +392,24 @@ func TestVersion_CaretBump(t *testing.T) {
 		})
 	}
 }
+
+func TestVersion_XIdentifierIsNotAWildcard(t *testing.T) {
+	pre, err := Parse("0.1.0-x.1")
+	require.NoError(t, err)
+	rel, err := Parse("0.1.0")
+	require.NoError(t, err)
+
+	assert.Equal(t, "0.1.0-x.1", pre.String())
+	assert.Equal(t, -1, pre.Compare(rel))
+	assert.Equal(t, 1, rel.Compare(pre))
+
+	lt, err := NewConstraints("<0.1.0")
+	require.NoError(t, err)
+	assert.True(t, lt.Check(pre))
+	assert.False(t, lt.Check(rel))
+
+	ge, err := NewConstraints(">=0.1.0")
+	require.NoError(t, err)
+	assert.False(t, ge.Check(pre))
+	assert.True(t, ge.Check(rel))
+}
