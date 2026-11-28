@@ -61,7 +61,7 @@ func Parse(v string) (Version, error) {
 	return Version{
 		segments:      segments,
 		buildMetadata: matches[10],
-		preRelease:    part.NewParts(pre),
+		preRelease:    part.NewPreReleaseParts(pre),
 		original:      v,
 	}, nil
 }

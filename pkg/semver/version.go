@@ -74,7 +74,7 @@ func Parse(v string) (Version, error) {
 		major:         major,
 		minor:         minor,
 		patch:         patch,
-		preRelease:    part.NewParts(m[versionRegex.SubexpIndex("prerelease")]),
+		preRelease:    part.NewPreReleaseParts(m[versionRegex.SubexpIndex("prerelease")]),
 		buildMetadata: m[versionRegex.SubexpIndex("buildmetadata")],
 		original:      v,
 	}, nil

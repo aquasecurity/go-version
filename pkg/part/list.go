@@ -20,6 +20,25 @@ func NewParts(s string) Parts {
 	return parts
 }
 
+// NewPreReleaseParts parses dot-separated pre-release identifiers. Unlike
+// NewParts, it never produces wildcards: per SemVer 2.0.0, "x" and "X" are
+// valid alphanumeric pre-release identifiers rather than wildcards.
+func NewPreReleaseParts(s string) Parts {
+	var parts []Part
+	if s == "" {
+		return parts
+	}
+
+	for _, p := range strings.Split(s, ".") {
+		if v, err := NewUint64(p); err == nil {
+			parts = append(parts, v)
+			continue
+		}
+		parts = append(parts, NewString(p))
+	}
+	return parts
+}
+
 func (parts Parts) Normalize() Parts {
 	ret := make(Parts, len(parts))
 	copy(ret, parts)
